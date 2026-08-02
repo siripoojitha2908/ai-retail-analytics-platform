@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{ title }} | AI Retail Analytics</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-icon">📊</div>
+          <div>
+            <h2>AI Retail</h2>
+            <p>Analytics Platform</p>
+          </div>
+        </div>
+
+        <nav class="nav-links">
+          <a href="{{ url_for('dashboard') }}" class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}">📈 Dashboard</a>
+          <a href="{{ url_for('analytics') }}" class="nav-link {% if request.endpoint == 'analytics' %}active{% endif %}">🧠 Sales Analytics</a>
+          <a href="{{ url_for('analytics') }}" class="nav-link">👥 Customer Analytics</a>
+          <a href="{{ url_for('analytics') }}" class="nav-link">📦 Product Analytics</a>
+          <a href="{{ url_for('forecast') }}" class="nav-link {% if request.endpoint == 'forecast' %}active{% endif %}">🔮 Forecasting</a>
+          <a href="{{ url_for('recommendations') }}" class="nav-link {% if request.endpoint == 'recommendations' %}active{% endif %}">⭐ Recommendations</a>
+          <a href="{{ url_for('chatbot') }}" class="nav-link {% if request.endpoint == 'chatbot' %}active{% endif %}">🤖 AI Assistant</a>
+          <a href="{{ url_for('logout') }}" class="nav-link">🚪 Logout</a>
+        </nav>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div>
+            <h1>{{ title }}</h1>
+            <p>Production-ready retail intelligence for your business.</p>
+          </div>
+          <div class="topbar-actions">
+            <span class="pill">Welcome, {{ session.get('user_name', 'User') }}</span>
+            <a href="{{ url_for('logout') }}" class="btn btn-outline">Logout</a>
+          </div>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <div class="flash-stack">
+              {% for category, message in messages %}
+                <div class="flash flash-{{ category }}">{{ message }}</div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+    {% block scripts %}{% endblock %}
+  </body>
+</html>

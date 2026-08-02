@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="filters-card">
+  <form class="filters-form" method="get">
+    <div>
+      <label>Selected Product</label>
+      <select name="product">
+        <option value="">Select a product</option>
+        {% for product in products %}
+          <option value="{{ product }}" {% if selected_product == product %}selected{% endif %}>{{ product }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button class="btn btn-primary" type="submit">Generate Recommendations</button>
+  </form>
+</div>
+
+<div class="card">
+  <h3>Product Recommendations</h3>
+  {% if selected_product %}
+    <p><strong>Selected Product:</strong> {{ selected_product }}</p>
+    {% if recommendations %}
+      <ul class="list">
+        {% for item in recommendations %}
+          <li><strong>{{ item.product }}</strong> — similarity score {{ item.score }}</li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p>No recommendations found for this product.</p>
+    {% endif %}
+  {% else %}
+    <p>Select a product to generate recommendations.</p>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="filters-card">
+  <form class="filters-form" method="get">
+    <div>
+      <label>Date From</label>
+      <input type="date" name="date_from" value="{{ request.args.get('date_from', '') }}" />
+    </div>
+    <div>
+      <label>Date To</label>
+      <input type="date" name="date_to" value="{{ request.args.get('date_to', '') }}" />
+    </div>
+    <div>
+      <label>Country</label>
+      <select name="country">
+        <option value="">All</option>
+        {% for country in countries %}
+          <option value="{{ country }}" {% if request.args.get('country') == country %}selected{% endif %}>{{ country }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label>Product</label>
+      <select name="product">
+        <option value="">All</option>
+        {% for product in products %}
+          <option value="{{ product }}" {% if request.args.get('product') == product %}selected{% endif %}>{{ product }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button class="btn btn-primary" type="submit">Apply Filters</button>
+  </form>
+</div>
+
+<div class="card" style="margin-bottom: 1rem;">
+  <h3>Active Filters</h3>
+  <p>
+    <strong>Date:</strong> {{ request.args.get('date_from', 'All') }} to {{ request.args.get('date_to', 'All') }}
+    · <strong>Country:</strong> {{ request.args.get('country', 'All') or 'All' }}
+    · <strong>Product:</strong> {{ request.args.get('product', 'All') or 'All' }}
+  </p>
+</div>
+
+<div class="chart-grid">
+  <div class="card chart-card"><h3>Monthly Revenue Trend</h3><canvas id="revenueTrend"></canvas></div>
+  <div class="card chart-card"><h3>Monthly Order Trend</h3><canvas id="orderTrend"></canvas></div>
+  <div class="card chart-card"><h3>Revenue by Country</h3><canvas id="countryChart"></canvas></div>
+  <div class="card chart-card"><h3>Top 10 Products</h3><canvas id="productChart"></canvas></div>
+  <div class="card chart-card"><h3>Top 10 Customers</h3><canvas id="customerChart"></canvas></div>
+  <div class="card chart-card"><h3>Revenue Distribution</h3><canvas id="distributionChart"></canvas></div>
+</div>
+
+<div class="chart-grid">
+  <div class="card">
+    <h3>Customer Segments</h3>
+    {% if customer_segments and customer_segments.segments %}
+      <ul class="list">
+        {% for segment in customer_segments.segments %}
+          <li><strong>{{ segment.segment }}</strong> — {{ segment.customers }} customers · {{ segment.revenue }} revenue</li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p>No customer segments available for the selected filters.</p>
+    {% endif %}
+  </div>
+  <div class="card">
+    <h3>Product Analytics</h3>
+    {% if product_analytics and product_analytics.top %}
+      <ul class="list">
+        {% for row in product_analytics.top %}
+          <li>{{ row.description }} — {{ row.revenue }} revenue · {{ row.quantity }} quantity</li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p>No product analytics available for the selected filters.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const revenueLabels = {{ monthly_revenue_labels|tojson }};
+  const revenueValues = {{ monthly_revenue_values|tojson }};
+  const orderLabels = {{ monthly_order_labels|tojson }};
+  const orderValues = {{ monthly_order_values|tojson }};
+  const countryLabels = {{ country_labels|tojson }};
+  const countryValues = {{ country_values|tojson }};
+  const productLabels = {{ product_labels|tojson }};
+  const productValues = {{ product_values|tojson }};
+  const customerLabels = {{ customer_labels|tojson }};
+  const customerValues = {{ customer_values|tojson }};
+  const distributionLabels = {{ distribution_labels|tojson }};
+  const distributionValues = {{ distribution_values|tojson }};
+
+  new Chart(document.getElementById('revenueTrend'), {
+    type: 'line',
+    data: { labels: revenueLabels.length ? revenueLabels : ['No data'], datasets: [{ label: 'Revenue', data: revenueValues.length ? revenueValues : [0], borderColor: '#2563eb', tension: 0.3, fill: true }] },
+    options: { responsive: true }
+  });
+
+  new Chart(document.getElementById('orderTrend'), {
+    type: 'bar',
+    data: { labels: orderLabels.length ? orderLabels : ['No data'], datasets: [{ label: 'Orders', data: orderValues.length ? orderValues : [0], backgroundColor: '#38bdf8' }] },
+    options: { responsive: true }
+  });
+
+  new Chart(document.getElementById('countryChart'), {
+    type: 'doughnut',
+    data: { labels: countryLabels.length ? countryLabels : ['No data'], datasets: [{ data: countryValues.length ? countryValues : [1], backgroundColor: ['#2563eb', '#38bdf8', '#f59e0b', '#14b8a6', '#8b5cf6'] }] },
+    options: { responsive: true }
+  });
+
+  new Chart(document.getElementById('productChart'), {
+    type: 'bar',
+    data: { labels: productLabels.length ? productLabels : ['No data'], datasets: [{ label: 'Revenue', data: productValues.length ? productValues : [0], backgroundColor: '#10b981' }] },
+    options: { responsive: true }
+  });
+
+  new Chart(document.getElementById('customerChart'), {
+    type: 'bar',
+    data: { labels: customerLabels.length ? customerLabels : ['No data'], datasets: [{ label: 'Revenue', data: customerValues.length ? customerValues : [0], backgroundColor: '#6366f1' }] },
+    options: { responsive: true }
+  });
+
+  new Chart(document.getElementById('distributionChart'), {
+    type: 'pie',
+    data: { labels: distributionLabels.length ? distributionLabels : ['No data'], datasets: [{ data: distributionValues.length ? distributionValues : [1], backgroundColor: ['#2563eb', '#38bdf8', '#f59e0b', '#14b8a6', '#8b5cf6', '#ec4899'] }] },
+    options: { responsive: true }
+  });
+</script>
+{% endblock %}

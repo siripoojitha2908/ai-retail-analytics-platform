@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="filters-card">
+  <form class="filters-form" method="get">
+    <div>
+      <label>Date From</label>
+      <input type="date" name="date_from" value="{{ request.args.get('date_from', '') }}" />
+    </div>
+    <div>
+      <label>Date To</label>
+      <input type="date" name="date_to" value="{{ request.args.get('date_to', '') }}" />
+    </div>
+    <div>
+      <label>Country</label>
+      <select name="country">
+        <option value="">All</option>
+        {% for country in countries %}
+          <option value="{{ country }}" {% if request.args.get('country') == country %}selected{% endif %}>{{ country }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label>Product</label>
+      <select name="product">
+        <option value="">All</option>
+        {% for product in products %}
+          <option value="{{ product }}" {% if request.args.get('product') == product %}selected{% endif %}>{{ product }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button class="btn btn-primary" type="submit">Apply Filters</button>
+  </form>
+</div>
+
+<div class="kpi-grid">
+  {% for item in kpis %}
+    <div class="card">
+      <p class="card-label">{{ item.title }}</p>
+      <h3>{{ item.value }}</h3>
+    </div>
+  {% endfor %}
+</div>
+
+<div class="chart-grid">
+  <div class="card chart-card">
+    <h3>Monthly Revenue Trend</h3>
+    <canvas id="revenueChart"></canvas>
+  </div>
+  <div class="card insights-card">
+    <h3>AI Business Insights</h3>
+    <div class="insight-list">
+      {% for insight in insights %}
+        <div class="insight-item">
+          <strong>{{ insight.title }}</strong>
+          <p>{{ insight.value }}</p>
+          <span>{{ insight.detail }}</span>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<div class="export-row">
+  <a class="btn btn-outline" href="{{ url_for('export_report', export_type='csv') }}">Export CSV</a>
+  <a class="btn btn-outline" href="{{ url_for('export_report', export_type='excel') }}">Export Excel</a>
+  <a class="btn btn-outline" href="{{ url_for('export_report', export_type='pdf') }}">Export PDF</a>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const revenueCtx = document.getElementById('revenueChart');
+  new Chart(revenueCtx, {
+    type: 'line',
+    data: {
+      labels: {{ monthly_labels|tojson }},
+      datasets: [{
+        label: 'Revenue',
+        data: {{ monthly_values|tojson }},
+        backgroundColor: 'rgba(37, 99, 235, 0.2)',
+        borderColor: '#2563eb',
+        tension: 0.4,
+        fill: true
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { display: false } }
+    }
+  });
+</script>
+{% endblock %}

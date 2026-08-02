@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="filters-card">
+  <form class="filters-form" method="get">
+    <div>
+      <label>Date From</label>
+      <input type="date" name="date_from" value="{{ request.args.get('date_from', '') }}" />
+    </div>
+    <div>
+      <label>Date To</label>
+      <input type="date" name="date_to" value="{{ request.args.get('date_to', '') }}" />
+    </div>
+    <div>
+      <label>Country</label>
+      <select name="country">
+        <option value="">All</option>
+        {% for country in countries %}
+          <option value="{{ country }}" {% if request.args.get('country') == country %}selected{% endif %}>{{ country }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label>Product</label>
+      <select name="product">
+        <option value="">All</option>
+        {% for product in products %}
+          <option value="{{ product }}" {% if request.args.get('product') == product %}selected{% endif %}>{{ product }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button class="btn btn-primary" type="submit">Apply Filters</button>
+  </form>
+</div>
+
+<div class="chart-grid">
+  <div class="card chart-card"><h3>Next 30 Days Forecast</h3><canvas id="forecast30"></canvas></div>
+  <div class="card chart-card"><h3>Next 90 Days Forecast</h3><canvas id="forecast90"></canvas></div>
+</div>
+
+<div class="card">
+  <h3>Forecast Table</h3>
+  <table class="table">
+    <thead><tr><th>Period</th><th>30D Forecast</th><th>90D Forecast</th></tr></thead>
+    <tbody>
+      {% for row in forecast_30[:5] %}
+        <tr><td>{{ row.date }}</td><td>{{ row.forecast }}</td><td>{{ forecast_90[loop.index0].forecast if forecast_90[loop.index0] else 'n/a' }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  new Chart(document.getElementById('forecast30'), {
+    type: 'line',
+    data: { labels: {{ forecast_30|map(attribute='date')|list|tojson }}, datasets: [{ label: 'Forecast', data: {{ forecast_30|map(attribute='forecast')|list|tojson }}, borderColor: '#2563eb', fill: true }] },
+    options: { responsive: true }
+  });
+
+  new Chart(document.getElementById('forecast90'), {
+    type: 'line',
+    data: { labels: {{ forecast_90|map(attribute='date')|list|tojson }}, datasets: [{ label: 'Forecast', data: {{ forecast_90|map(attribute='forecast')|list|tojson }}, borderColor: '#14b8a6', fill: true }] },
+    options: { responsive: true }
+  });
+</script>
+{% endblock %}
